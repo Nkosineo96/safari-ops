@@ -10,7 +10,8 @@ const greeting = () => {
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 };
 
-export default function DashboardScreen({ navigation }) {
+// Added userRole prop so we can display it
+export default function DashboardScreen({ navigation, userRole = 'staff' }) {
   const t = useTheme();
   const { ready, bookings, payments, pendingCount, lastSync } = useStore();
 
@@ -54,8 +55,18 @@ export default function DashboardScreen({ navigation }) {
           <View style={{ flex: 1 }}>
             <Text style={s.eyebrow} numberOfLines={1}>TODAY · KRUGER RIVER LODGE</Text>
             <Text style={s.title} numberOfLines={1}>{greeting()}</Text>
-            <Text style={s.caption} numberOfLines={1}>Mpumalanga, South Africa</Text>
+            
+            {/* Location and Role Badge */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 3 }}>
+              <Text style={s.caption} numberOfLines={1}>Mpumalanga, South Africa</Text>
+              <View style={[s.roleBadge, { backgroundColor: userRole === 'admin' ? t.accentSoft : '#FEE2E2' }]}>
+                <Text style={[s.roleText, { color: userRole === 'admin' ? t.accent : '#991B1B' }]}>
+                  {userRole.toUpperCase()}
+                </Text>
+              </View>
+            </View>
           </View>
+          
           <Pressable
             onPress={() => navigation.navigate('Bookings')}
             style={({ pressed }) => [s.add, pressed && { opacity: 0.7 }]}
@@ -175,7 +186,9 @@ const styles = (t) => StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', paddingTop: 8, paddingBottom: 16 },
   eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 1.4, color: t.accent, marginBottom: 6 },
   title: { fontSize: 24, lineHeight: 30, fontWeight: '800', color: t.text },
-  caption: { fontSize: 13, color: t.textMuted, marginTop: 3 },
+  caption: { fontSize: 13, color: t.textMuted },
+  roleBadge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, marginLeft: 8 },
+  roleText: { fontSize: 9, fontWeight: '800', letterSpacing: 0.5 },
   add: { width: 36, height: 36, borderRadius: 18, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center', marginTop: 12, marginLeft: 10 },
   hero: { backgroundColor: t.accent, borderRadius: 24, padding: 20, marginBottom: 24 },
   heroRow: { flexDirection: 'row', alignItems: 'center' },

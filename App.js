@@ -14,7 +14,7 @@ import { ThemeProvider, useTheme, guardScreen } from './ui/theme';
 import { StoreProvider } from './store/Store';
 import { supabase } from './supabase';
 
-import LoadingScreen from './screens/LoadingScreen'; // <-- Import Loading Screen
+import LoadingScreen from './screens/LoadingScreen';
 import LoginScreen from './screens/LoginScreen';
 
 import DashboardScreen from './screens/DashboardScreen';
@@ -32,7 +32,8 @@ const ICONS = {
   "Payments": ['ellipse-outline', 'ellipse'],
 };
 
-function Tabs() {
+// Added userRole prop here
+function Tabs({ userRole }) {
   const t = useTheme();
   const labelStyle = StyleSheet.flatten(t.font.caption);
   return (
@@ -49,14 +50,22 @@ function Tabs() {
         },
       })}
     >
-      <Tab.Screen name="Dashboard" component={guardScreen(DashboardScreen, "Dashboard")} />
+      <Tab.Screen name="Dashboard">
+  {(props) => <DashboardScreen {...props} userRole={userRole} />}
+</Tab.Screen>
       <Tab.Screen name="Bookings" component={guardScreen(BookingsScreen, "Bookings")} />
-      <Tab.Screen name="Payments" component={guardScreen(PaymentsScreen, "Payments")} />
+      
+      {/* ONLY SHOW PAYMENTS IF THE USER IS ADMIN */}
+      {userRole === 'admin' && (
+        <Tab.Screen name="Payments" component={guardScreen(PaymentsScreen, "Payments")} />
+      )}
+      
     </Tab.Navigator>
   );
 }
 
-function Root() {
+// Added userRole prop here
+function Root({ userRole }) {
   const t = useTheme();
   return (
     <NavigationContainer
@@ -67,7 +76,9 @@ function Root() {
       }}
     >
       <RootStack.Navigator initialRouteName="Main" screenOptions={{ cardStyle: { flex: 1 }, headerShown: false }}>
-        <RootStack.Screen name="Main" component={guardScreen(Tabs, "Main")} options={{ headerShown: false }} />
+        <RootStack.Screen name="Main" options={{ headerShown: false }}>
+          {(props) => <Tabs {...props} userRole={userRole} />}
+        </RootStack.Screen>
         <RootStack.Screen name="Booking Detail" component={guardScreen(BookingDetailScreen, "Booking Detail")} />
         <RootStack.Screen name="Sync Queue" component={guardScreen(SyncScreen, "Sync Queue")} />
       </RootStack.Navigator>
@@ -90,26 +101,41 @@ function WebPhone({ children }) {
 export default function App() {
   const [session, setSession] = useState(null);
   const [initializing, setInitializing] = useState(true);
+  const [userRole, setUserRole] = useState('staff'); // Default to safest role
 
   useEffect(() => {
-    // Check active sessions
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
-      
-      // Keep the loading screen visible for at least 1.5 seconds for the animation
-      setTimeout(() => {
-        setInitializing(false);
-      }, 1500);
+      if (!session) {
+        setTimeout(() => setInitializing(false), 1500);
+      }
     });
 
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
+      if (!session) setUserRole('staff');
     });
 
-    return () => {
-      authListener.subscription.unsubscribe();
-    };
+    return () => authListener.subscription.unsubscribe();
   }, []);
+
+  // Fetch the role whenever the session changes
+  useEffect(() => {
+    if (session?.user) {
+      supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', session.user.id)
+        .single()
+        .then(({ data, error }) => {
+          if (data) {
+            setUserRole(data.role);
+          }
+          // Add a tiny delay so the loading screen doesn't flash too fast
+          setTimeout(() => setInitializing(false), 1500);
+        });
+    }
+  }, [session]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -117,19 +143,16 @@ export default function App() {
         <ThemeProvider dark={false} bg="#F4EFE4" surface="#FBF7EE" text="#22271F" textMuted="#7C7663" accent="#2F6B3C" border="rgba(0,0,0,0.08)">
           <WebPhone>
             {initializing ? (
-              // 1. SHOW LOADING SCREEN
               <LoadingScreen />
             ) : session && session.user ? (
-              // 2. SHOW MAIN APP (If logged in)
               <StoreProvider>
-                <Root />
+                <Root userRole={userRole} />
               </StoreProvider>
             ) : (
-              // 3. SHOW LOGIN (If not logged in)
               <LoginScreen />
             )}
           </WebPhone>
-          <StatusBar barStyle="light-content" /> 
+          <StatusBar barStyle="dark-content" /> 
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
