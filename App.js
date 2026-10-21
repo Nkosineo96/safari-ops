@@ -14,9 +14,12 @@ import { ThemeProvider, useTheme, guardScreen } from './ui/theme';
 import { StoreProvider } from './store/Store';
 import { supabase } from './supabase';
 
+// Screens
 import LoadingScreen from './screens/LoadingScreen';
 import LoginScreen from './screens/LoginScreen';
+import GuestBookingScreen from './screens/GuestBookingScreen';
 
+// Main App Screens
 import DashboardScreen from './screens/DashboardScreen';
 import BookingsScreen from './screens/BookingsScreen';
 import PaymentsScreen from './screens/PaymentsScreen';
@@ -32,10 +35,10 @@ const ICONS = {
   "Payments": ['ellipse-outline', 'ellipse'],
 };
 
-// Added userRole prop here
 function Tabs({ userRole }) {
   const t = useTheme();
   const labelStyle = StyleSheet.flatten(t.font.caption);
+  
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -51,8 +54,8 @@ function Tabs({ userRole }) {
       })}
     >
       <Tab.Screen name="Dashboard">
-  {(props) => <DashboardScreen {...props} userRole={userRole} />}
-</Tab.Screen>
+        {(props) => <DashboardScreen {...props} userRole={userRole} />}
+      </Tab.Screen>
       <Tab.Screen name="Bookings" component={guardScreen(BookingsScreen, "Bookings")} />
       
       {/* ONLY SHOW PAYMENTS IF THE USER IS ADMIN */}
@@ -64,7 +67,6 @@ function Tabs({ userRole }) {
   );
 }
 
-// Added userRole prop here
 function Root({ userRole }) {
   const t = useTheme();
   return (
@@ -81,6 +83,25 @@ function Root({ userRole }) {
         </RootStack.Screen>
         <RootStack.Screen name="Booking Detail" component={guardScreen(BookingDetailScreen, "Booking Detail")} />
         <RootStack.Screen name="Sync Queue" component={guardScreen(SyncScreen, "Sync Queue")} />
+      </RootStack.Navigator>
+    </NavigationContainer>
+  );
+}
+
+// Stack for non-logged-in users (Staff Login + Guest Booking)
+function AuthStack() {
+  const t = useTheme();
+  return (
+    <NavigationContainer
+      theme={{
+        ...DefaultTheme,
+        dark: !!t.dark,
+        colors: { ...DefaultTheme.colors, primary: t.accent, background: t.bg, card: t.surface, text: t.text, border: t.border, notification: t.accent },
+      }}
+    >
+      <RootStack.Navigator screenOptions={{ headerShown: false }}>
+        <RootStack.Screen name="Login" component={LoginScreen} />
+        <RootStack.Screen name="GuestBooking" component={GuestBookingScreen} />
       </RootStack.Navigator>
     </NavigationContainer>
   );
@@ -113,7 +134,10 @@ export default function App() {
 
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
-      if (!session) setUserRole('staff');
+      if (!session) {
+        setUserRole('staff');
+        setInitializing(false);
+      }
     });
 
     return () => authListener.subscription.unsubscribe();
@@ -131,7 +155,7 @@ export default function App() {
           if (data) {
             setUserRole(data.role);
           }
-          // Add a tiny delay so the loading screen doesn't flash too fast
+          // Add a tiny delay so the loading screen animation completes
           setTimeout(() => setInitializing(false), 1500);
         });
     }
@@ -149,7 +173,7 @@ export default function App() {
                 <Root userRole={userRole} />
               </StoreProvider>
             ) : (
-              <LoginScreen />
+              <AuthStack />
             )}
           </WebPhone>
           <StatusBar barStyle="dark-content" /> 
