@@ -1,44 +1,13 @@
 {
   "expo": {
-    "name": "safari-ops",
-    "slug": "snack-21d3543b-297e-4f80-9108-3a32db843065",
+    "name": "Safari Ops",
+    "slug": "safari-ops",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.nkosineohsteam.snack21d3543b297e4f8091083a32db843065",
-      "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
-      }
+      "supportsTablet": false
     },
-    "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
-      },
-      "edgeToEdgeEnabled": true,
-      "package": "com.nkosineohsteam.snack21d3543b297e4f8091083a32db843065"
-    },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
-    "description": "Built with Wron",
-    "extra": {
-      "eas": {
-        "projectId": "13bb9f3c-0b65-4b86-8ef7-60a9a42a0017"
-      }
-    },
-    "plugins": [
-      "expo-font",
-      "expo-status-bar"
-    ]
+    "android": {}
   }
 }

@@ -6,10 +6,9 @@ import { useTheme } from '../ui/theme';
 import { useStore } from '../store/Store';
 
 const METHODS = [
-  { id: 'card', name: 'Card', icon: 'card-outline', color: '#2F6B3C' },
-  { id: 'mpesa', name: 'M-Pesa', icon: 'phone-portrait-outline', color: '#1F7A4C' },
-  { id: 'mtn', name: 'MTN', icon: 'radio-outline', color: '#E8A317' },
-  { id: 'orange', name: 'Orange', icon: 'signal-outline', color: '#E2661B' },
+  { id: 'yoco', name: 'Yoco / Card', icon: 'card-outline', color: '#2F6B3C' },
+  { id: 'snapscan', name: 'SnapScan', icon: 'scan-outline', color: '#1F7A4C' },
+  { id: 'eft', name: 'Instant EFT', icon: 'business-outline', color: '#4A76B8' },
   { id: 'cash', name: 'Cash', icon: 'cash-outline', color: '#8A6A3A' },
 ];
 
@@ -21,7 +20,7 @@ export default function PaymentsScreen({ navigation }) {
   const rows = useMemo(() => {
     const list = ready && Array.isArray(payments) ? payments : [];
     return METHODS.map((m) => {
-      const items = list.filter((p) => p.method === m.id);
+      const items = list.filter((p) => p.method === m.id || (m.id === 'yoco' && p.method === 'card'));
       const total = items.reduce((n, p) => n + (p.amount || 0), 0);
       const matched = items.every((p) => p.matched);
       return { ...m, count: items.length, total, matched, items };
@@ -38,7 +37,7 @@ export default function PaymentsScreen({ navigation }) {
     setStk('sending');
     setTimeout(() => {
       setStk('sent');
-      addPayment({ method: 'mpesa', amount: 750, matched: true, note: 'STK push · simulated', date: new Date().toISOString() });
+      addPayment({ method: 'snapscan', amount: 750, matched: true, note: 'SnapScan request · simulated', date: new Date().toISOString() });
     }, 900);
   };
 
@@ -49,7 +48,7 @@ export default function PaymentsScreen({ navigation }) {
       <View style={s.head}>
         <View style={{ flex: 1 }}>
           <Text style={s.title} numberOfLines={1}>Payments</Text>
-          <Text style={s.caption} numberOfLines={1}>Kalahari Ridge Lodge · today</Text>
+          <Text style={s.caption} numberOfLines={1}>Kruger River Lodge · today</Text>
         </View>
         <Pressable
           onPress={() => navigation.navigate('Booking Detail', { paymentMode: true })}
@@ -62,11 +61,11 @@ export default function PaymentsScreen({ navigation }) {
 
       <View style={s.hero}>
         <Text style={s.heroLabel}>SETTLED TODAY</Text>
-        <Text style={s.heroNumber} numberOfLines={1}>{'ZAR ' + settled.toLocaleString()}</Text>
+        <Text style={s.heroNumber} numberOfLines={1}>{'R ' + settled.toLocaleString()}</Text>
         <Text style={s.heroCaption} numberOfLines={1}>settled today</Text>
         <View style={s.tiles}>
           <View style={s.tile}>
-            <Text style={s.tileValue} numberOfLines={1}>{'ZAR ' + unreconciled.toLocaleString()}</Text>
+            <Text style={s.tileValue} numberOfLines={1}>{'R ' + unreconciled.toLocaleString()}</Text>
             <Text style={s.tileLabel} numberOfLines={1}>unreconciled</Text>
           </View>
           <View style={s.tileDivider} />
@@ -89,7 +88,7 @@ export default function PaymentsScreen({ navigation }) {
             <Text style={s.rowName} numberOfLines={1}>{r.name}</Text>
             <Text style={s.rowMeta} numberOfLines={1}>{r.count + (r.count === 1 ? ' payment' : ' payments')}</Text>
           </View>
-          <Text style={s.rowAmount} numberOfLines={1}>{'ZAR ' + r.total.toLocaleString()}</Text>
+          <Text style={s.rowAmount} numberOfLines={1}>{'R ' + r.total.toLocaleString()}</Text>
           <View style={s.statusWrap}>
             <Text style={[s.status, { color: r.matched ? t.accent : t.warning }]}>
               {r.matched ? 'matched' : 'needs match'}
@@ -107,11 +106,11 @@ export default function PaymentsScreen({ navigation }) {
         <Pressable
           onPress={onStk}
           style={({ pressed }) => [s.primary, pressed && { opacity: 0.7 }]}
-          accessibilityLabel="Send STK push"
+          accessibilityLabel="Send payment request"
         >
           <View style={s.chip}><Text style={s.chipText}>SIMULATED</Text></View>
           <Text style={s.primaryText} numberOfLines={1}>
-            {stk === 'sending' ? 'Sending…' : stk === 'sent' ? 'STK sent' : 'Send STK push'}
+            {stk === 'sending' ? 'Sending…' : stk === 'sent' ? 'Request sent' : 'Send SnapScan Request'}
           </Text>
         </Pressable>
         <Pressable
@@ -130,8 +129,8 @@ export default function PaymentsScreen({ navigation }) {
           <Text style={s.photoTag} numberOfLines={1}>cash on counter</Text>
         </View>
         <View style={s.photoFrame}>
-          <AppImage source="https://picsum.photos/seed/mobilemoney/640/400" style={s.photo} />
-          <Text style={s.photoTag} numberOfLines={1}>mobile money phone</Text>
+          <AppImage source="https://picsum.photos/seed/snapscan/640/400" style={s.photo} />
+          <Text style={s.photoTag} numberOfLines={1}>snapscan phone</Text>
         </View>
       </View>
     </Screen>
@@ -163,7 +162,7 @@ const styles = (t) => StyleSheet.create({
   matchBtn: { fontSize: 13, fontWeight: '700', color: t.accent, marginTop: 4 },
   actions: { flexDirection: 'row', marginTop: 16, marginBottom: 20 },
   primary: { flex: 1, height: 52, borderRadius: 16, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center', marginRight: 8, paddingHorizontal: 8 },
-  primaryText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+  primaryText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
   chip: { position: 'absolute', top: 6, right: 8, backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 999, paddingHorizontal: 6, paddingVertical: 2 },
   chipText: { fontSize: 9, fontWeight: '700', letterSpacing: 1, color: '#FFFFFF' },
   secondary: { flex: 1, height: 52, borderRadius: 16, backgroundColor: t.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: t.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginLeft: 8 },

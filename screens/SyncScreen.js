@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, Pressable, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, Pressable, StyleSheet, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen } from '../ui/kit';
 import { useTheme } from '../ui/theme';
 import { useStore } from '../store/Store';
+import { supabase } from '../supabase'; // <-- Import Supabase
 
 const QUEUE = [
-  { id: 'q1', title: 'Booking · Naledi Okafor · edited', caption: 'queued today, 07:12' },
-  { id: 'q2', title: 'Payment · ZAR 1,900 · added', caption: 'queued today, 07:12' },
+  { id: 'q1', title: 'Booking · Sipho Ndlovu · edited', caption: 'queued today, 07:12' },
+  { id: 'q2', title: 'Payment · R 1,900 · added', caption: 'queued today, 07:12' },
   { id: 'q3', title: 'Unit 7 · rate updated', caption: 'queued today, 07:12' },
 ];
 
@@ -27,9 +28,30 @@ export default function SyncScreen({ navigation }) {
     setTimeout(() => { setSynced(false); navigation.goBack(); }, 900);
   };
 
+  // --- SIGN OUT LOGIC ---
+  const handleLogout = async () => {
+    Alert.alert(
+      "Sign Out",
+      "Are you sure you want to log out?",
+      [
+        { text: "Cancel", style: "cancel" },
+        { 
+          text: "Sign Out", 
+          style: "destructive",
+          onPress: async () => {
+            const { error } = await supabase.auth.signOut();
+            if (error) Alert.alert("Error", error.message);
+          }
+        }
+      ]
+    );
+  };
+
   return (
     <Screen>
       <ScrollView contentContainerStyle={{ paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
+        
+        {/* HEADER */}
         <View style={s.head}>
           <Pressable onPress={() => navigation.goBack()} hitSlop={10} style={({ pressed }) => pressed && { opacity: 0.7 }} accessibilityLabel="Back">
             <Ionicons name="chevron-back" size={24} color={t.text} />
@@ -40,6 +62,7 @@ export default function SyncScreen({ navigation }) {
           </View>
         </View>
 
+        {/* HERO CARD */}
         <View style={s.hero}>
           <View style={s.heroRow}>
             <View style={{ flex: 1 }}>
@@ -53,6 +76,7 @@ export default function SyncScreen({ navigation }) {
               </View>
             </View>
           </View>
+          
           <View style={s.tiles}>
             <View style={[s.tile, { backgroundColor: t.surfaceAlt }]}>
               <Text style={s.tileValue}>{conflicts}</Text>
@@ -63,20 +87,22 @@ export default function SyncScreen({ navigation }) {
               <Text style={s.tileLabel}>last sync</Text>
             </View>
           </View>
+
           <View style={[s.toggleRow, { borderTopColor: t.border }]}>
-            <Text style={s.toggleLabel}>Go offline</Text>
+            <Text style={s.toggleLabel}>Simulate Load Shedding</Text>
             <Pressable
               onPress={() => setOffline(!offline)}
               style={[s.switch, { backgroundColor: offline ? t.accent : t.border }]}
               accessibilityRole="switch"
               accessibilityState={{ checked: offline }}
-              accessibilityLabel="Go offline"
+              accessibilityLabel="Simulate Load Shedding"
             >
               <View style={[s.knob, { alignSelf: offline ? 'flex-end' : 'flex-start' }]} />
             </Pressable>
           </View>
         </View>
 
+        {/* WAITING QUEUE */}
         <Text style={s.sectionLabel}>WAITING</Text>
         {QUEUE.map((q) => (
           <View key={q.id} style={s.row}>
@@ -90,16 +116,17 @@ export default function SyncScreen({ navigation }) {
           </View>
         ))}
 
+        {/* CONFLICT RESOLUTION */}
         {!resolved ? (
           <View style={s.conflict}>
             <Text style={s.conflictLabel}>CONFLICT · Booking #2481</Text>
             <View style={[s.version, { backgroundColor: t.surfaceAlt }]}>
               <Text style={s.versionTag}>Your version</Text>
-              <Text style={s.versionValue}>Unit 5 · ZAR 4,800</Text>
+              <Text style={s.versionValue}>Unit 5 · R 4,800</Text>
             </View>
             <View style={[s.version, { backgroundColor: t.surfaceAlt }]}>
               <Text style={s.versionTag}>Server version</Text>
-              <Text style={s.versionValue}>Unit 5 · ZAR 5,200</Text>
+              <Text style={s.versionValue}>Unit 5 · R 5,200</Text>
             </View>
             <View style={s.choices}>
               {[['Keep mine', 'mine'], ['Keep server', 'server'], ['Merge', 'merge']].map(([label, key]) => {
@@ -123,6 +150,7 @@ export default function SyncScreen({ navigation }) {
           </View>
         )}
 
+        {/* SYNC BUTTON */}
         <Pressable
           onPress={() => { if (choice) setResolved(true); else onSync(); }}
           style={({ pressed }) => [s.syncBtn, { backgroundColor: t.accent }, pressed && { opacity: 0.8 }]}
@@ -130,6 +158,20 @@ export default function SyncScreen({ navigation }) {
           <Ionicons name={synced ? 'checkmark' : 'sync'} size={18} color="#FBF7EE" />
           <Text style={s.syncText}>{synced ? 'Synced' : 'Sync now'}</Text>
         </Pressable>
+
+        {/* SIGN OUT BUTTON */}
+        <Pressable
+          onPress={handleLogout}
+          style={({ pressed }) => [
+            s.syncBtn, 
+            { backgroundColor: 'transparent', borderWidth: 1, borderColor: '#D9544E', marginTop: 12 }, 
+            pressed && { opacity: 0.8 }
+          ]}
+        >
+          <Ionicons name="log-out-outline" size={18} color="#D9544E" />
+          <Text style={[s.syncText, { color: '#D9544E' }]}>Sign Out</Text>
+        </Pressable>
+
       </ScrollView>
     </Screen>
   );

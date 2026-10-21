@@ -28,13 +28,13 @@ export default function DashboardScreen({ navigation }) {
   }, [ready, bookings, today]);
 
   const revenue = useMemo(() => {
-    if (!ready) return { card: 0, mobile: 0, cash: 0 };
+    if (!ready) return { yoco: 0, snapscan: 0, cash: 0 };
     const todayPay = payments.filter((p) => new Date(p.date).toDateString() === today);
     const sum = (m) => todayPay.filter((p) => p.method === m).reduce((n, p) => n + (p.amount || 0), 0);
-    return { card: sum('card'), mobile: sum('mobile'), cash: sum('cash') };
+    return { yoco: sum('yoco') + sum('card'), snapscan: sum('snapscan') + sum('eft'), cash: sum('cash') };
   }, [ready, payments, today]);
 
-  const totalRev = revenue.card + revenue.mobile + revenue.cash;
+  const totalRev = revenue.yoco + revenue.snapscan + revenue.cash;
   const unitsFilled = arrivals.length > 0 ? Math.min(8, 6) : 6;
   const unitsTotal = 8;
   const occupancy = unitsTotal > 0 ? Math.round((unitsFilled / unitsTotal) * 100) : 0;
@@ -42,8 +42,8 @@ export default function DashboardScreen({ navigation }) {
 
   const s = styles(t);
   const rows = [
-    { key: 'card', label: 'Card', value: revenue.card, color: t.accents[0] },
-    { key: 'mobile', label: 'Mobile money', value: revenue.mobile, color: t.accents[1] },
+    { key: 'yoco', label: 'Yoco / Card', value: revenue.yoco, color: t.accents[0] },
+    { key: 'snapscan', label: 'SnapScan / EFT', value: revenue.snapscan, color: t.accents[1] },
     { key: 'cash', label: 'Cash', value: revenue.cash, color: t.accents[2] },
   ];
 
@@ -52,9 +52,9 @@ export default function DashboardScreen({ navigation }) {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 32 }}>
         <View style={s.head}>
           <View style={{ flex: 1 }}>
-            <Text style={s.eyebrow} numberOfLines={1}>TODAY · KALAHARI RIDGE</Text>
+            <Text style={s.eyebrow} numberOfLines={1}>TODAY · KRUGER RIVER LODGE</Text>
             <Text style={s.title} numberOfLines={1}>{greeting()}</Text>
-            <Text style={s.caption} numberOfLines={1}>Ridge Lodge, Namibia</Text>
+            <Text style={s.caption} numberOfLines={1}>Mpumalanga, South Africa</Text>
           </View>
           <Pressable
             onPress={() => navigation.navigate('Bookings')}
@@ -115,7 +115,7 @@ export default function DashboardScreen({ navigation }) {
                 <View style={{ flex: 1 }}>
                   <View style={s.revTop}>
                     <Text style={s.revLabel} numberOfLines={1}>{r.label}</Text>
-                    <Text style={s.revValue} numberOfLines={1}>{'ZAR ' + r.value.toLocaleString()}</Text>
+                    <Text style={s.revValue} numberOfLines={1}>{'R ' + r.value.toLocaleString()}</Text>
                   </View>
                   <View style={s.barTrack}>
                     <View style={[s.barFill, { width: (pct * 100).toFixed(0) + '%', backgroundColor: r.color }]} />
@@ -127,7 +127,7 @@ export default function DashboardScreen({ navigation }) {
           <View style={[s.divider, { marginTop: 12 }]}>
             <View style={s.revTop}>
               <Text style={s.totalLabel} numberOfLines={1}>Total</Text>
-              <Text style={s.totalValue} numberOfLines={1}>{'ZAR ' + totalRev.toLocaleString()}</Text>
+              <Text style={s.totalValue} numberOfLines={1}>{'R ' + totalRev.toLocaleString()}</Text>
             </View>
           </View>
         </View>
@@ -202,7 +202,7 @@ const styles = (t) => StyleSheet.create({
   barFill: { height: 6, borderRadius: 3 },
   totalLabel: { flex: 1, fontSize: 14, fontWeight: '600', color: t.textMuted },
   totalValue: { fontSize: 16, fontWeight: '700', color: t.accent, fontVariant: ['tabular-nums'] },
-  alert: { flexDirection: 'row', alignItems: 'center', backgroundColor: t.surface, borderRadius: 16, padding: 14, marginBottom: 20, borderLeftWidth: 3, borderLeftColor: t.accent, borderWidth: StyleSheet.hairlineWidth, borderColor: t.border, borderLeftWidth: 3 },
+  alert: { flexDirection: 'row', alignItems: 'center', backgroundColor: t.surface, borderRadius: 16, padding: 14, marginBottom: 20, borderLeftWidth: 3, borderLeftColor: t.accent, borderWidth: StyleSheet.hairlineWidth, borderColor: t.border },
   alertTitle: { fontSize: 16, fontWeight: '700', color: t.text },
   alertCaption: { fontSize: 13, color: t.textMuted, marginTop: 3 },
   alertBtn: { fontSize: 15, fontWeight: '600', color: t.accent, marginLeft: 10 },
